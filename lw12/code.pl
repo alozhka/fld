@@ -111,8 +111,21 @@ common(L1, L2, L3) :-
 most_oft([], []).
 most_oft([X|Xs], Result) :-
     msort([X|Xs], Sorted),
-    clumped(Sorted, Counts),
+    count_runs(Sorted, Counts),
     findall(N, member(_-N, Counts), Frequencies),
     max_list(Frequencies, Max),
     findall(Item, member(Item-Max, Counts), Modes),
     ( Modes = [Only] -> Result = Only ; Result = Modes ).
+
+count_runs([], []).
+count_runs([X|Xs], Counts) :-
+    count_runs(Xs, X, 1, Counts).
+
+count_runs([], Item, N, [Item-N]).
+count_runs([X|Xs], Item, N, Counts) :-
+    ( X == Item ->
+        Next is N + 1,
+        count_runs(Xs, Item, Next, Counts)
+    ; Counts = [Item-N|Rest],
+      count_runs(Xs, X, 1, Rest)
+    ).
